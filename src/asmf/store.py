@@ -30,11 +30,12 @@ class MemoryStore:
         return data
 
     def _write(self, data: dict[str, Any]) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         temp_path = self.path.with_name(self.path.name + ".tmp")
         encoded = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         try:
             temp_path.write_text(encoded, encoding="utf-8")
+            os.chmod(temp_path, 0o600)
             os.replace(temp_path, self.path)
         finally:
             if temp_path.exists():
